@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>माऊली एंटरप्रायजेस — अधिकृत नागरिक सेवा पोर्टल, ठाणे</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Yantramanav:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Firebase SDK (v8 Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        :root {
+            --bg-base: #0b132b;
+            --bg-canvas: #f8fafc;
+            --surface-card: #ffffff;
+            --brand-blue: #2563eb;
+            --brand-blue-hover: #1d4ed8;
+            --saffron: #f97316;
+            --saffron-soft: #fff7ed;
+            --emerald: #10b981;
+            --emerald-soft: #ecfdf5;
+            --ruby: #ef4444;
+            --slate-text: #0f172a;
+            --muted-text: #64748b;
+            --border-subtle: #e2e8f0;
+            --shadow-subtle: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+            --shadow-card: 0 20px 35px -10px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', 'Yantramanav', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-canvas);
+            color: var(--slate-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Official Strip */
+        .top-official-bar {
+            background: var(--bg-base);
+            color: #94a3b8;
+            padding: 8px 24px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 2px solid var(--saffron);
+        }
+        .top-official-bar span strong {
+            color: #f1f5f9;
+        }
+
+        /* Glassmorphism Header */
+        header.app-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 14px 24px;
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .brand-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+        .emblem-logo {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        .brand-titles h1 {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--bg-base);
+            letter-spacing: -0.4px;
+        }
+        .brand-titles p {
+            margin: 1px 0 0 0;
+            font-size: 12px;
+            color: var(--muted-text);
+            font-weight: 600;
+        }
+
+        .btn-console-pill {
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid #334155;
+            padding: 9px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        .btn-console-pill:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Hero Section */
+        .hero-wrap {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            padding: 50px 20px 40px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .hero-tag {
+            display: inline-block;
+            background: var(--saffron-soft);
+            color: #c2410c;
+            border: 1px solid #fed7aa;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            letter-spacing: 0.2px;
+        }
+        .hero-wrap h2 {
+            margin: 0 0 10px;
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--bg-base);
+            letter-spacing: -0.8px;
+        }
+        .hero-wrap p {
+            max-width: 650px;
+            margin: 0 auto 30px;
+            font-size: 15px;
+            color: var(--muted-text);
+            line-height: 1.6;
+        }
+
+        /* Search Engine Box */
+        .universal-search-card {
+            max-width: 680px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 8px;
+            border-radius: 18px;
+            box-shadow: var(--shadow-card);
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: border-color 0.2s ease;
+        }
+        .universal-search-card:focus-within {
+            border-color: var(--brand-blue);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+        .search-icon-badge {
+            padding: 0 12px;
+            font-size: 20px;
+            color: #94a3b8;
+        }
+        .universal-search-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--slate-text);
+            background: transparent;
+        }
+        .btn-track-submit {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-track-submit:hover {
+            opacity: 0.95;
+            transform: scale(0.99);
+        }
+
+        #track_display_area {
+            max-width: 680px;
+            margin: 16px auto 0;
+            display: none;
+            text-align: left;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px 60px;
+            flex: 1;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .section-header h3 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--bg-base);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Modern Split Service Matrix */
+        .service-matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .service-column-card {
+            background: var(--surface-card);
+            border-radius: 20px;
+            border: 1.5px solid var(--border-subtle);
+            box-shadow: var(--shadow-subtle);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .column-card-header {
+            padding: 22px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .column-card-header.rev-hdr { background: linear-gradient(135deg, #eff6ff, #ffffff); }
+        .column-card-header.adh-hdr { background: linear-gradient(135deg, #fff7ed, #ffffff); }
+
+        .column-card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .column-card-title .icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .rev-hdr .icon-box { background: #dbeafe; color: #1e40af; }
+        .adh-hdr .icon-box { background: #ffedd5; color: #c2410c; }
+
+        .column-card-title h4 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--slate-text);
+        }
+        .column-card-title span {
+            font-size: 12px;
+            color: var(--muted-text);
+            font-weight: 600;
+        }
+
+        .service-item-list {
+            padding: 12px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .service-row {
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+        }
+        .service-row:hover {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+            transform: translateX(4px);
+        }
+        .service-info strong {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--slate-text);
+            margin-bottom: 3px;
+        }
+        .service-info span {
+            font-size: 12px;
+            color: var(--muted-text);
+        }
+        .service-action {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge-fee {
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+        .btn-inspect-docs {
+            background: #eff6ff;
+            color: var(--brand-blue);
+            border: 1px solid #bfdbfe;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s ease;
+        }
+        .btn-inspect-docs:hover {
+            background: #dbeafe;
+        }
+
+        /* Direct Contact Support Card */
+        .support-banner-card {
+            background: linear-gradient(135deg, #0b132b, #1e3a8a);
+            color: white;
+            border-radius: 20px;
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 24px;
+            align-items: center;
+            box-shadow: var(--shadow-card);
+        }
+        .support-left h4 {
+            margin: 0 0 8px;
+            font-size: 21px;
+            font-weight: 800;
+        }
+        .support-left p {
+            margin: 0 0 16px;
+            font-size: 13.5px;
+            color: #93c5fd;
+            line-height: 1.6;
+        }
+        .support-stats-strip {
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+            color: #cbd5e1;
+            flex-wrap: wrap;
+        }
+        .support-stats-strip span strong {
+            color: white;
+            display: block;
+            font-size: 14px;
+        }
+        .support-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        .btn-wa-direct {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            text-decoration: none;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+            transition: transform 0.2s ease;
+        }
+        .btn-wa-direct:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ============================================================ */
+        /* INTERNAL OPERATOR & INCHARGE VLE CONSOLE                     */
+        /* ============================================================ */
+        #vle_console_modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 24px 16px;
+        }
+        .console-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .console-header-bar {
+            background: var(--bg-base);
+            color: white;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .console-header-bar h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-close-console {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .console-nav {
+            display: flex;
+            background: #f1f5f9;
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 8px 16px;
+            gap: 8px;
+            overflow-x: auto;
+        }
+        .c-tab {
+            padding: 10px 18px;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            font-weight: 700;
+            color: #64748b;
+            border-radius: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .c-tab.active {
+            background: #ffffff;
+            color: var(--brand-blue);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .console-body {
+            padding: 24px;
+            background: #f8fafc;
+        }
+
+        /* Fast Data Entry Engine Card */
+        .glass-panel {
+            background: #ffffff;
+            border-radius: 18px;
+            border: 1px solid var(--border-subtle);
+            padding: 22px;
+            box-shadow: var(--shadow-subtle);
+            margin-bottom: 22px;
+        }
+        .panel-heading {
+            margin: 0 0 16px;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--bg-base);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .input-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+        .input-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .form-field label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+        .form-field input, .form-field select {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            font-size: 13.5px;
+            outline: none;
+            background: #ffffff;
+            color: var(--slate-text);
+        }
+        .form-field input:focus, .form-field select:focus {
+            border-color: var(--brand-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .btn-action-primary {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-action-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+        }
+
+        /* Metric Dashboard Tiles */
+        .metric-tiles-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .metric-tile {
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+        }
+        .metric-tile span {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--muted-text);
+            margin-bottom: 4px;
+        }
+        .metric-tile strong {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--bg-base);
+        }
+
+        /* Modern Tables */
+        .data-table-container {
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            background: white;
+        }
+        table.sleek-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            text-align: left;
+        }
+        table.sleek-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 700;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        table.sleek-table td {
+            padding: 11px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+        }
+
+        .btn-table-wa {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Modal Dialog for Docs */
+        #doc_modal_backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .doc-modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 480px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: zoomIn 0.2s ease;
+        }
+        @keyframes zoomIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .input-row-2, .input-row-3 { grid-template-columns: 1fr; }
+            .support-banner-card { grid-template-columns: 1fr; text-align: center; }
+            .support-right { align-items: center; }
+            .hero-wrap h2 { font-size: 24px; }
+            .header-content { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Official Bar -->
+    <div class="top-official-bar">
+        <span>🏛️ महाराष्ट्र शासन लोकसेवा हक्क (RTS) अधिकृत सहाय्य केंद्र — ठाणे</span>
+        <span>📍 जिल्हाधिकारी कार्यालय परिसर, पांचपाखाडी | अधिकृत WhatsApp: <strong>+91 8928877561</strong></span>
+    </div>
+
+    <!-- App Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <a href="#" class="brand-badge">
+                <div class="emblem-logo">🏛️</div>
+                <div class="brand-titles">
+                    <h1>माऊली एंटरप्रायजेस</h1>
+                    <p>नागरिक सेवा केंद्र व आधार केंद्र, ठाणे</p>
+                </div>
+            </a>
+            <div>
+                <button class="btn-console-pill" onclick="openConsole()">
+                    🔐 ऑपरेटर / इन्चार्ज कन्सोल
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Search & Status Area -->
+    <section class="hero-wrap">
+        <span class="hero-tag">✨ जलद • पारदर्शक • डिजिटल नागरिक सेवा</span>
+        <h2>महसूल दाखले व आधार सेवांचे डिजिटल पोर्टल</h2>
+        <p>आपल्या अर्जाची स्थिती तपासण्यासाठी खाली आपला अर्ज क्रमांक किंवा नोंदणीकृत मोबाईल नंबर टाका.</p>
+
+        <!-- Universal Search Box -->
+        <div class="universal-search-card">
+            <div class="search-icon-badge">🔍</div>
+            <input type="text" id="universal_search_input" class="universal-search-input" placeholder="उदा. 24REV... किंवा १०-अंकी मोबाईल नंबर...">
+            <button class="btn-track-submit" onclick="performUniversalTrack()">शोध घ्या</button>
+        </div>
+
+        <!-- Track Result Injection Area -->
+        <div id="track_display_area"></div>
+    </section>
+
+    <!-- Main Citizen Catalog Container -->
+    <main class="container">
+        <div class="section-header">
+            <div>
+                <h3><span>📜</span> अधिकृत नागरिक सेवा सूची</h3>
+                <p style="margin:4px 0 0; font-size:13px; color:#64748b;">केंद्रावर उपलब्ध असलेल्या महसूल व आधार सेवांची खात्रीशीर माहिती</p>
+            </div>
+        </div>
+
+        <!-- 2-Column Clean Matrix Grid -->
+        <div class="service-matrix-grid">
+            
+            <!-- Column 1: Revenue Certificates -->
+            <div class="service-column-card">
+                <div class="column-card-header rev-hdr">
+                    <div class="column-card-title">
+                        <div class="icon-box">📄</div>
+                        <div>
+                            <h4>महसूल विभाग दाखले</h4>
+                            <span>तहसीलदार व उपविभागीय अधिकारी कार्यालय</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-item-list">
+                    <div class="service-row">
+                        <div class="service-info">
+                            <strong>उत्पन्नाचा दाखला (Income Certificate)</strong>
+                            <span>१ वर्ष / ३ वर्षांचा अधिकृत दाखला</span>
+                        </div>
+                        <div class="service-action">
+                            <span class="badge-fee">₹ १००</span>
+                            <button class="btn-inspect-docs" onclick="openDocModal('उत्पन्नाचा दाखला', ['रेशन कार्ड प्रत (Ration Card)', 'तलाठी / मंडळ अधिकारी अहवाल', 'आधार कार्ड व पॅन कार्ड प्रत', 'स्वयंघोषणापत्र व फोटो'])">कागदपत्रे 📋</button>
+                        </div>
+                    </div>
+
+                    <div class="service-row">
+                        <div class="service-info">
+                            <strong>जातीचा दाखला (Caste Certificate)</strong>
+                            <span>SC / ST / VJNT / OBC / SBC प्रवर्ग</span>
+                        </div>
+                        <div class="service-action">
+                            <span class="badge-fee">₹ १५०</span>
+                            <button class="btn-inspect-docs" onclick="openDocModal('जातीचा दाखला', ['अर्जदाराचा शाळा सोडल्याचा दाखला (TC/LC)', 'वडिलांचा शाळा सोडल्याचा दाखला / जात नोंद', '१९६७ पूर्वीचा वास्तव्याचा पुरावा', 'रेशन कार्ड, आधार कार्ड व प्रतिज्ञापत्र'])">कागदपत्रे 📋</button>
+                        </div>
+                    </div>
+
+                    <div class="service-row">
+                        <div class="service-info">
+                            <strong>अधिवास व वय प्रमाणपत्र (Domicile)</strong>
+                            <span>किमान १५ वर्षे वास्तव्याचा दाखला</span>
+                        </div>
+                        <div class="service-action">
+                            <span class="badge-fee">₹ १५०</span>
+                            <button class="btn-inspect-docs" onclick="openDocModal('अधिवास प्रमाणपत्र (Domicile)', ['किमान १५ वर्षे वास्तव्याचा पुरावा', 'शाळा सोडल्याचा दाखला (TC)', 'लाइट बिल / रेशन कार्ड / भाडेकरार', 'आधार कार्ड व मतदान ओळखपत्र'])">कागदपत्रे 📋</button>
+                        </div>
+                    </div>
+
+                    <div class="service-row">
+                        <div class="service-info">
+                            <strong>नॉन-क्रिमीलेअर प्रमाणपत्र (NCL)</strong>
+                            <span>मागील ३ आर्थिक वर्षांच्या उत्पन्नावर आधारित</span>
+                        </div>
+                        <div class="service-action">
+                            <span class="badge-fee">₹ १५०</span>
+                            <button class="btn-inspect-docs" onclick="openDocModal('नॉन-क्रिमीलेअर (NCL)', ['अर्जदाराचा मूळ जातीचा दाखला', 'मागील ३ वर्षांचे उत्पन्नाचे पुरावे', 'शाळा सोडल्याचा दाखला व आधार कार्ड', 'रेशन कार्ड व स्वयंघोषणापत्र'])">कागदपत्रे 📋</button>
+                        </div>
+                    </div>
+
+                    <div class="service-row">
+                        <div class="service-info">
+                            <strong>ईडब्ल्यूएस प्रमाणपत्र (EWS)</strong>
+                            <span>आर्थिक दुर्बल घटक (१०% आरक्षण)</span>
+                        </div>
+                        <div class="service-action">
+                            <span class="badge-fee">₹ १५०</span>
+                            <button class="btn-inspect-docs" onclick="openDocModal('ईडब्ल्यूएस प्रमाणपत्र (EWS)', ['कुटुंबाचे वार्षिक उत्पन्न ₹८ लाखांपेक्षा कमी असल्याचा दाखला', '१९६७ पूर्वीचा महाराष्ट्रातील वास्तव्याचा पुरावा', 'रेशन कार्ड, आधार कार्ड, पॅन कार्ड', 'मालमत्ता व शेती संदर्भातील स्वयंघोषणापत्र'])">कागदपत्रे 📋</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 2: Aadhaar Services -->
+            <div class="service-column-card">
+                <div class="column-card-header adh-hdr">
+                    <div class="column-card-title">
+                        <div class="icon-box">🆔</div>
+                        <div>
+                            <h4>आधार सेवा केंद्र ठाणे</h4>
+                            <span>UIDAI अधिकृत केंद्र • ४ ऑपरेटर डेस्क</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-item-list">
+                    <div class="service-row">
+                        <div class="service-info">
+                            <strong>नवीन आधार नोंदणी (New Enrolment)</strong>
+                            <span>लहान मुले व नवीन नागरिकांसाठी</span>
+                        </div>
+                        <div class="service-action">
+                            <span class="badge-fee" style="background:#ecfdf5; color:#065f46;">मोफत (₹ ०)</span>
+                            <button class="btn-inspect-docs" onclick="openDocModal('नवीन आधार नोंदणी', ['जन्म दाखला (Birth Certificate)', 'आई किंवा वडिलांचे आधार कार्ड', 'मुळ रहिवासी पुरावा'])">कागदपत्रे 📋</button>
+                        </div>
+                    </div>
+
+                    <div class="service-row">
+                        <div class="service-info">
+                            <strong>बायोमेट्रिक अपडेट (Biometric Update)</strong>
+                            <span>फोटो, फिंगरप्रिंट व डोळे (Iris) अपडेट</span>
+                        </div>
+                        <div class="service-action">
+                            <span class="badge-fee">₹ १२५</span>
+                            <button class="btn-inspect-docs" onclick="openDocModal('बायोमेट्रिक अपडेट', ['मूळ आधार कार्ड', 'नागरिकाची प्रत्यक्ष उपस्थिती अनिवार्य'])">कागदपत्रे 📋</button>
+                        </div>
+                    </div>
+
+                    <div class="service-row">
+                        <div class="service-info">
+                            <strong>डेमोग्राफिक अपडेट (Demographic Update)</strong>
+                            <span>नाव, पत्ता, मोबाईल नंबर, जन्मतारीख</span>
+                        </div>
+                        <div class="service-action">
+                            <span class="badge-fee">₹ ७५</span>
+                            <button class="btn-inspect-docs" onclick="openDocModal('डेमोग्राफिक अपडेट', ['पत्ता बदलासाठी लाइट बिल / पासपोर्ट / बँक पासबुक', 'नाव बदलासाठी गॅझेट / ओळख पुरावा', 'मोबाईल लिंक करण्यासाठी पुराव्याची गरज नाही'])">कागदपत्रे 📋</button>
+                        </div>
+                    </div>
+
+                    <div class="service-row">
+                        <div class="service-info">
+                            <strong>अनिवार्य बायोमेट्रिक (MBU 5/15 वर्षे)</strong>
+                            <span>५ वर्षे व १५ वर्षे पूर्ण झालेल्या मुलांसाठी</span>
+                        </div>
+                        <div class="service-action">
+                            <span class="badge-fee" style="background:#ecfdf5; color:#065f46;">मोफत (₹ ०)</span>
+                            <button class="btn-inspect-docs" onclick="openDocModal('अनिवार्य बायोमेट्रिक (MBU)', ['मूळ आधार कार्ड', 'शाळेचे ओळखपत्र किंवा जन्म दाखला'])">कागदपत्रे 📋</button>
+                        </div>
+                    </div>
+
+                    <div class="service-row">
+                        <div class="service-info">
+                            <strong>आधार ई-प्रिंट / पीव्हीसी कार्ड</strong>
+                            <span>केंद्रावर त्वरित हाय-क्वालिटी प्रिंट</span>
+                        </div>
+                        <div class="service-action">
+                            <span class="badge-fee">₹ ५०</span>
+                            <button class="btn-inspect-docs" onclick="openDocModal('आधार प्रिंट', ['नोंदणीकृत मोबाईल नंबरवर येणारा OTP किंवा फिंगरप्रिंट पडताळणी'])">कागदपत्रे 📋</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Direct WhatsApp Call Restriction Banner -->
+        <div class="support-banner-card">
+            <div class="support-left">
+                <h4>📞 केंद्राशी संपर्क व चौकशी (फक्त WhatsApp)</h4>
+                <p>आपल्या अर्जाबाबत माहितीसाठी किंवा कागदपत्रे पडताळणीसाठी कृपया फोन कॉल करू नयेत. ऑपरेटरच्या कामात व्यत्यय येऊ नये म्हणून केवळ व्हॉट्सॲप चॅटवर मेसेज करावा.</p>
+                <div class="support-stats-strip">
+                    <span><strong>सकाळी ९ ते संध्या. ७</strong> कामकाजाची वेळ</span>
+                    <span><strong>जिल्हाधिकारी कार्यालय</strong> पांचपाखाडी, ठाणे</span>
+                </div>
+            </div>
+            <div class="support-right">
+                <a href="https://api.whatsapp.com/send?phone=918928877561&text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%95%E0%A4%BE%E0%A4%B0%20%E0%A4%AE%E0%A4%BE%E0%A4%89%E0%A4%B2%E0%A5%80%20%E0%A4%95%E0%A5%87%E0%A4%82%E0%A4%A6%E0%A5%8D%E0%A4%B0%20%E0%A4%A0%E0%A4%BE%E0%A4%A3%E0%A5%87,%20%E0%A4%AE%E0%A4%B2%E0%A4%BE%20%E0%A4%A6%E0%A4%BE%E0%A4%96%E0%A4%B2%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%82%E0%A4%AC%E0%A4%BE%E0%A4%AC%E0%A4%A4%20%E0%A4%AE%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A5%80%20%E0%A4%B9%E0%A4%B5%E0%A5%80%20%E0%A4%86%E0%A4%B9%E0%A5%87." target="_blank" class="btn-wa-direct">
+                    <span>💬 WhatsApp वर मेसेज करा</span>
+                </a>
+                <small style="color:#93c5fd; font-size:11px;">⚠️ या क्रमांकावर फोन कॉल स्वीकारले जात नाहीत.</small>
+            </div>
+        </div>
+    </main>
+
+    <!-- Document Modal -->
+    <div id="doc_modal_backdrop" onclick="closeDocModal(event)">
+        <div class="doc-modal-content" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h4 id="doc_modal_title" style="margin:0; font-size:17px; color:var(--bg-base); font-weight:800;">आवश्यक कागदपत्रे</h4>
+                <button onclick="closeDocModalDirect()" style="border:none; background:#f1f5f9; padding:4px 8px; border-radius:6px; cursor:pointer; font-weight:bold;">✕</button>
+            </div>
+            <p style="font-size:12.5px; color:#64748b; margin:0 0 14px;">अर्ज भरताना खालील कागदपत्रांच्या मूळ प्रती किंवा सुस्पष्ट झेरॉक्स सोबत आणणे आवश्यक आहे:</p>
+            <ul id="doc_modal_list" style="margin:0; padding-left:20px; font-size:13px; color:#334155; line-height:1.7;"></ul>
+            <button onclick="closeDocModalDirect()" style="margin-top:20px; width:100%; background:var(--brand-blue); color:white; border:none; padding:10px; border-radius:10px; font-weight:700; cursor:pointer;">समजले (Close)</button>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- INTERNAL OPERATOR & INCHARGE VLE CONSOLE MODAL          -->
+    <!-- ======================================================= -->
+    <div id="vle_console_modal">
+        <div class="console-container">
+            <div class="console-header-bar">
+                <h3><span>🔐</span> माऊली एंटरप्रायजेस — अंतर्गत व्यवस्थापन कन्सोल</h3>
+                <button class="btn-close-console" onclick="closeConsole()">✕ बंद करा (Exit)</button>
+            </div>
+
+            <!-- Console Nav Tabs -->
+            <div class="console-nav">
+                <button class="c-tab active" onclick="switchConsoleTab('operator_entry')">⚡ काऊंटर सुपरफास्ट एंट्री</button>
+                <button class="c-tab" onclick="switchConsoleTab('incharge_audit')">📊 सेंटर इन्चार्ज ताळेबंद व ऑडिट</button>
+                <button class="c-tab" onclick="switchConsoleTab('wa_queue')">📲 WhatsApp प्रलंबित रांग</button>
+                <button class="c-tab" onclick="switchConsoleTab('attendance')">🕒 कर्मचारी हजेरी</button>
+            </div>
+
+            <div class="console-body">
+                
+                <!-- TAB 1: Fast Operator Entry -->
+                <div id="tab-operator_entry">
+                    <div class="glass-panel">
+                        <div class="panel-heading">
+                            <span>⚡ नवीन नागरिक सेवा नोंदणी (Counter Fast Entry)</span>
+                            <small style="color:#059669; font-weight:700;">✅ ऑपरेटर स्क्रीनवर WhatsApp उघडणार नाही</small>
+                        </div>
+
+                        <div class="input-row-2">
+                            <div class="form-field">
+                                <label>ऑपरेटर निवडा:*</label>
+                                <select id="c_operator">
+                                    <optgroup label="आधार केंद्र ऑपरेटर">
+                                        <option value="कोमल पोरे">कोमल पोरे (आधार)</option>
+                                        <option value="लक्ष्मी गुप्ता">लक्ष्मी गुप्ता (आधार)</option>
+                                        <option value="नम्रता कोंडे">नम्रता कोंडे (आधार)</option>
+                                        <option value="प्रतीक लिहे">प्रतीक लिहे (आधार)</option>
+                                    </optgroup>
+                                    <optgroup label="आपले सरकार ऑपरेटर">
+                                        <option value="प्रदीप बांबळे">प्रदीप बांबळे (महसूल)</option>
+                                        <option value="ऋतिक गायकवाड">ऋतिक गायकवाड (महसूल)</option>
+                                        <option value="नामदेव बांबळे">नामदेव बांबळे (महसूल)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label>ऑपरेटर PIN:*</label>
+                                <input type="password" id="c_pin" maxlength="4" placeholder="४-अंकी PIN टाका">
+                            </div>
+                        </div>
+
+                        <div class="input-row-2">
+                            <div class="form-field">
+                                <label>नागरिकाचे पूर्ण नाव:*</label>
+                                <input type="text" id="c_name" placeholder="उदा. सुरेश पाटील">
+                            </div>
+                            <div class="form-field">
+                                <label>१०-अंकी मोबाईल नंबर:*</label>
+                                <input type="tel" id="c_mobile" maxlength="10" placeholder="उदा. 9822XXXXXX">
+                            </div>
+                        </div>
+
+                        <div class="input-row-2">
+                            <div class="form-field">
+                                <label>सेवेचा प्रकार निवडा:*</label>
+                                <select id="c_service" onchange="autoFillFee()">
+                                    <option value="उत्पन्नाचा दाखला" data-fee="100">उत्पन्नाचा दाखला (₹१००)</option>
+                                    <option value="जातीचा दाखला" data-fee="150">जातीचा दाखला (₹१५०)</option>
+                                    <option value="अधिवास प्रमाणपत्र (Domicile)" data-fee="150">अधिवास प्रमाणपत्र (₹१५०)</option>
+                                    <option value="नॉन-क्रिमीलेअर (NCL)" data-fee="150">नॉन-क्रिमीलेअर (₹१५०)</option>
+                                    <option value="ईडब्ल्यूएस प्रमाणपत्र (EWS)" data-fee="150">ईडब्ल्यूएस प्रमाणपत्र (₹१५०)</option>
+                                    <option value="आधार बायोमेट्रिक अपडेट" data-fee="125">आधार बायोमेट्रिक अपडेट (₹१२५)</option>
+                                    <option value="आधार डेमोग्राफिक अपडेट" data-fee="75">आधार डेमोग्राफिक अपडेट (₹७५)</option>
+                                    <option value="नवीन आधार नोंदणी" data-fee="0">नवीन आधार नोंदणी (मोफत)</option>
+                                    <option value="आधार ई-प्रिंट / PVC" data-fee="50">आधार ई-प्रिंट / PVC (₹५०)</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label>अर्ज / टोकन क्रमांक:*</label>
+                                <input type="text" id="c_app_no" placeholder="उदा. 24REV... किंवा टोकन नंबर">
+                            </div>
+                        </div>
+
+                        <div class="input-row-3">
+                            <div class="form-field">
+                                <label>घेतलेली फी (₹):*</label>
+                                <input type="number" id="c_fee" value="100">
+                            </div>
+                            <div class="form-field">
+                                <label>पेमेंट मोड:*</label>
+                                <select id="c_paymode">
+                                    <option value="Cash">रोख (Cash)</option>
+                                    <option value="UPI">UPI ऑनलाईन</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label>पावती स्कॅन / फोटो:* <small style="color:#ef4444;">(बंधनकारक)</small></label>
+                                <input type="file" id="c_receipt_file" accept="image/*,application/pdf">
+                            </div>
+                        </div>
+
+                        <button class="btn-action-primary" onclick="submitFastEntry()">
+                            💾 नोंद सेव्ह करा (Save & Queue Notification)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Incharge Audit & Balance -->
+                <div id="tab-incharge_audit" style="display:none;">
+                    <div id="incharge_auth_box" class="glass-panel" style="max-width:400px; margin:20px auto; text-align:center;">
+                        <h4 style="margin:0 0 10px;">🔐 इन्चार्ज पासवर्ड पडताळणी</h4>
+                        <input type="password" id="incharge_pwd" placeholder="पासवर्ड टाका (Default: admin123)" style="width:100%; padding:10px; margin-bottom:12px; border-radius:8px; border:1px solid #cbd5e1;">
+                        <button class="btn-action-primary" onclick="unlockIncharge()">🔓 डॅशबोर्ड उघडा</button>
+                    </div>
+
+                    <div id="incharge_content" style="display:none;">
+                        <!-- Metric Row -->
+                        <div class="metric-tiles-row">
+                            <div class="metric-tile"><span>आजची एकूण कामे</span><strong id="m-total-ops">0</strong></div>
+                            <div class="metric-tile"><span>एकूण रोख (Cash)</span><strong id="m-cash" style="color:#059669;">₹ 0</strong></div>
+                            <div class="metric-tile"><span>एकूण UPI</span><strong id="m-upi" style="color:#2563eb;">₹ 0</strong></div>
+                            <div class="metric-tile" style="background:#fffbeb;"><span>🏦 पतपेढी जमा</span><strong id="m-patpedhi" style="color:#b45309;">₹ 500</strong></div>
+                            <div class="metric-tile" style="background:#f0fdf4;"><span>निव्वळ नफा</span><strong id="m-profit" style="color:#1e3a8a;">₹ 0</strong></div>
+                        </div>
+
+                        <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+                            <button class="btn-action-primary" style="background:#16a34a; flex:1; min-width:200px;" onclick="sendInchargeSummaryWhatsApp()">📲 एकत्रित ताळेबंद WhatsApp वर पाठवा</button>
+                            <button class="btn-action-primary" style="background:#047857; flex:1; min-width:200px;" onclick="exportAuditExcel()">📊 Excel अहवाल सेव्ह करा (.xlsx)</button>
+                        </div>
+
+                        <div class="data-table-container">
+                            <table class="sleek-table">
+                                <thead>
+                                    <tr>
+                                        <th>वेळ</th>
+                                        <th>ऑपरेटर</th>
+                                        <th>नागरिक नाव</th>
+                                        <th>मोबाईल</th>
+                                        <th>सेवा</th>
+                                        <th>अर्ज क्र.</th>
+                                        <th>फी</th>
+                                        <th>मोड</th>
+                                        <th>पावती</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="incharge_registry_tbody">
+                                    <tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:16px;">आज अद्याप कोणतीही नोंद नाही.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: WhatsApp Notification Queue -->
+                <div id="tab-wa_queue" style="display:none;">
+                    <div class="glass-panel">
+                        <div class="panel-heading">
+                            <span>📲 प्रलंबित WhatsApp पावती रांग (इन्चार्ज नियंत्रण: 8928877561)</span>
+                            <small style="color:#64748b;">येथून मुख्य फोनवरून १-क्लिक मेसेज पाठवता येतो</small>
+                        </div>
+                        <div class="data-table-container">
+                            <table class="sleek-table">
+                                <thead>
+                                    <tr>
+                                        <th>वेळ</th>
+                                        <th>ऑपरेटर</th>
+                                        <th>नागरिक नाव</th>
+                                        <th>मोबाईल</th>
+                                        <th>सेवा प्रकार</th>
+                                        <th>कृती</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="wa_queue_tbody">
+                                    <tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:16px;">कोणतेही प्रलंबित मेसेज नाहीत.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: Attendance -->
+                <div id="tab-attendance" style="display:none;">
+                    <div class="glass-panel">
+                        <div class="panel-heading">🕒 कर्मचारी दैनिक हजेरी नोंद</div>
+                        <div class="input-row-2">
+                            <div class="form-field">
+                                <label>कर्मचारी निवडा:</label>
+                                <select id="att_user">
+                                    <option value="कोमल पोरे">कोमल पोरे</option>
+                                    <option value="लक्ष्मी गुप्ता">लक्ष्मी गुप्ता</option>
+                                    <option value="नम्रता कोंडे">नम्रता कोंडे</option>
+                                    <option value="प्रतीक लिहे">प्रतीक लिहे</option>
+                                    <option value="प्रदीप बांबळे">प्रदीप बांबळे</option>
+                                    <option value="ऋतिक गायकवाड">ऋतिक गायकवाड</option>
+                                    <option value="नामदेव बांबळे">नामदेव बांबळे</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label>PIN टाका:</label>
+                                <input type="password" id="att_p" maxlength="4" placeholder="पिन टाका">
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button class="btn-action-primary" style="background:#10b981; flex:1;" onclick="markAttendance('आले (In)')">✅ आगमन नोंदवा (In)</button>
+                            <button class="btn-action-primary" style="background:#f59e0b; flex:1;" onclick="markAttendance('गेले (Out)')">🚪 निर्गमन नोंदवा (Out)</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyDowzrR3qo19wdbVM5iOk03BwsXYbmDvnNM",
+            authDomain: "mauli-enterprises-7b4d3.firebaseapp.com",
+            databaseURL: "https://mauli-enterprises-7b4d3-default-rtdb.firebaseio.com",
+            projectId: "mauli-enterprises-7b4d3",
+            storageBucket: "mauli-enterprises-7b4d3.firebasestorage.app",
+            messagingSenderId: "964304691420",
+            appId: "1:964304691420:web:ccbd2744868fc9626d9419"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        const todayKey = getTodayKey();
+
+        const staffPins = {
+            "कोमल पोरे": "1001", "लक्ष्मी गुप्ता": "1002", "नम्रता कोंडे": "1003", "प्रतीक लिहे": "1004",
+            "प्रदीप बांबळे": "1001", "ऋतिक गायकवाड": "1002", "नामदेव बांबळे": "1003"
+        };
+
+        let dailyEntries = [];
+
+        // Listen for Realtime Entries
+        db.ref(`registry/${todayKey}`).on('value', snap => {
+            const val = snap.val();
+            dailyEntries = [];
+            if (val) {
+                for (let k in val) dailyEntries.push({ ...val[k], _id: k });
+                dailyEntries.reverse();
+            }
+            renderConsoleTables();
+        });
+
+        // Universal Citizen Tracker
+        function performUniversalTrack() {
+            const query = document.getElementById('universal_search_input').value.trim().toLowerCase();
+            const out = document.getElementById('track_display_area');
+            if (!query) {
+                alert('कृपया आपला अर्ज क्र. किंवा १०-अंकी मोबाईल नंबर टाका.');
+                return;
+            }
+
+            out.style.display = 'block';
+            out.innerHTML = '<div style="background:white; border-radius:12px; padding:16px; border:1px solid #cbd5e1; text-align:center; color:#64748b;">🔍 शोधत आहे...</div>';
+
+            db.ref('registry').limitToLast(15).once('value', snap => {
+                const days = snap.val() || {};
+                let found = [];
+                for (let d in days) {
+                    for (let id in days[d]) {
+                        const rec = days[d][id];
+                        const app = (rec.appNo || '').toLowerCase();
+                        const mob = (rec.mobile || '').toLowerCase();
+                        if (app.includes(query) || mob.includes(query)) {
+                            found.push({ ...rec, date: d });
+                        }
+                    }
+                }
+
+                if (found.length === 0) {
+                    out.innerHTML = `
+                        <div style="background:#fef2f2; border:1.5px solid #fecdd3; border-radius:14px; padding:16px; color:#991b1b;">
+                            <strong>❌ अर्ज आढळला नाही</strong><br>
+                            कृपया नोंदणी क्रमांक किंवा मोबाईल नंबर पुन्हा तपासा किंवा माऊली केंद्रावर WhatsApp वर संपर्क साधा.
+                        </div>
+                    `;
+                } else {
+                    let html = `<div style="background:white; border:1.5px solid #e2e8f0; border-radius:16px; padding:18px; box-shadow:0 4px 14px rgba(0,0,0,0.05);">
+                        <h4 style="margin:0 0 12px; color:#1e3a8a; font-size:16px;">✅ सापडलेले अर्ज (${found.length}):</h4>`;
+                    found.forEach(item => {
+                        html += `
+                            <div style="padding:12px; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                <div>
+                                    <strong style="color:#0f172a; font-size:14px;">${item.name}</strong>
+                                    <div style="font-size:12px; color:#64748b; margin-top:2px;">
+                                        सेवा: <b>${item.service}</b> | अर्ज क्र.: <code>${item.appNo}</code> | तारीख: ${item.date}
+                                    </div>
+                                </div>
+                                <span style="background:#ecfdf5; color:#065f46; font-weight:800; padding:4px 10px; border-radius:6px; font-size:12px;">
+                                    ${item.status || 'प्रक्रिया सुरू आहे (In Process)'}
+                                </span>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                    out.innerHTML = html;
+                }
+            });
+        }
+
+        // Modal Controls for Documents
+        function openDocModal(title, docs) {
+            document.getElementById('doc_modal_title').innerText = title;
+            const ul = document.getElementById('doc_modal_list');
+            ul.innerHTML = docs.map(d => `<li>${d}</li>`).join('');
+            document.getElementById('doc_modal_backdrop').style.display = 'flex';
+        }
+        function closeDocModal(e) {
+            if (e.target.id === 'doc_modal_backdrop') closeDocModalDirect();
+        }
+        function closeDocModalDirect() {
+            document.getElementById('doc_modal_backdrop').style.display = 'none';
+        }
+
+        // Console Visibility
+        function openConsole() {
+            document.getElementById('vle_console_modal').style.display = 'block';
+        }
+        function closeConsole() {
+            document.getElementById('vle_console_modal').style.display = 'none';
+        }
+        function switchConsoleTab(tabId) {
+            ['operator_entry', 'incharge_audit', 'wa_queue', 'attendance'].forEach(t => {
+                document.getElementById(`tab-${t}`).style.display = t === tabId ? 'block' : 'none';
+            });
+            document.querySelectorAll('.c-tab').forEach((b, i) => {
+                const tabs = ['operator_entry', 'incharge_audit', 'wa_queue', 'attendance'];
+                b.classList.toggle('active', tabs[i] === tabId);
+            });
+        }
+
+        function autoFillFee() {
+            const sel = document.getElementById('c_service');
+            const fee = sel.options[sel.selectedIndex].getAttribute('data-fee');
+            document.getElementById('c_fee').value = fee;
+        }
+
+        // Fast Entry Form Submit (No Operator WhatsApp Screen)
+        async function submitFastEntry() {
+            const operator = document.getElementById('c_operator').value;
+            const pin = document.getElementById('c_pin').value;
+            const name = document.getElementById('c_name').value.trim();
+            const mobile = document.getElementById('c_mobile').value.trim();
+            const service = document.getElementById('c_service').value;
+            const appNo = document.getElementById('c_app_no').value.trim();
+            const fee = Number(document.getElementById('c_fee').value) || 0;
+            const paymode = document.getElementById('c_paymode').value;
+            const fileInput = document.getElementById('c_receipt_file');
+
+            if (staffPins[operator] !== pin) {
+                alert('चुकीचा PIN! कृपया आपला ४-अंकी ऑपरेटर पिन टाका.');
+                return;
+            }
+            if (!name || !mobile || mobile.length !== 10) {
+                alert('कृपया नागरिकाचे पूर्ण नाव आणि १०-अंकी मोबाईल नंबर टाका.');
+                return;
+            }
+            if (!appNo) {
+                alert('कृपया अर्ज क्र. किंवा टोकन नंबर टाका.');
+                return;
+            }
+
+            let receiptData = "";
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                receiptData = await new Promise(res => {
+                    const r = new FileReader();
+                    r.onload = () => res(r.result);
+                    r.readAsDataURL(file);
+                });
+            }
+
+            const record = {
+                operator, name, mobile, service, appNo, fee, paymode,
+                receiptData,
+                status: "प्रक्रिया सुरू",
+                time: new Date().toLocaleTimeString('mr-IN', { hour: '2-digit', minute: '2-digit' }),
+                timestamp: Date.now()
+            };
+
+            db.ref(`registry/${todayKey}`).push(record).then(() => {
+                alert(`✅ ${name} यांची नोंद यशस्वीरीत्या जतन झाली! (WhatsApp मेसेज इन्चार्ज रांगेत जोडला गेला आहे.)`);
+                document.getElementById('c_name').value = "";
+                document.getElementById('c_mobile').value = "";
+                document.getElementById('c_app_no').value = "";
+                document.getElementById('c_pin').value = "";
+                fileInput.value = "";
+            });
+        }
+
+        // Render Tables & Incharge Metrics
+        function renderConsoleTables() {
+            const inchargeTbody = document.getElementById('incharge_registry_tbody');
+            const waQueueTbody = document.getElementById('wa_queue_tbody');
+
+            let cash = 0, upi = 0, totalOps = dailyEntries.length;
+
+            if (dailyEntries.length === 0) {
+                inchargeTbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:16px;">आज अद्याप कोणतीही नोंद नाही.</td></tr>`;
+                waQueueTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:16px;">कोणतेही प्रलंबित मेसेज नाहीत.</td></tr>`;
+            } else {
+                inchargeTbody.innerHTML = "";
+                waQueueTbody.innerHTML = "";
+
+                dailyEntries.forEach(r => {
+                    if (r.paymode === 'Cash') cash += r.fee;
+                    if (r.paymode === 'UPI') upi += r.fee;
+
+                    // Official Notice with Strict Call Restriction
+                    const msg = `नमस्कार ${r.name}, (आधार व आपले सरकार सेवा केंद्र, जिल्हाधिकारी कार्यालय, ठाणे) येथे आपल्या ${r.service} कामाची यशस्वी नोंद झाली आहे. अर्ज क्र.: ${r.appNo}.\n\n⚠️ *महत्त्वाची सूचना:* आपल्या अर्जाच्या सद्यस्थितीबाबत माहितीसाठी कृपया या नंबरवर *फोन कॉल करू नयेत*. फक्त याच *WhatsApp चॅटवर मेसेज* पाठवून विचारणा करावी. धन्यवाद! — माऊली एंटरप्रायजेस`;
+                    const cleanPhone = '91' + r.mobile.replace(/[^0-9]/g, '');
+                    const waLink = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`;
+
+                    // Incharge row
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${r.time}</td>
+                        <td><b>${r.operator}</b></td>
+                        <td>${r.name}</td>
+                        <td>${r.mobile}</td>
+                        <td>${r.service}</td>
+                        <td><code>${r.appNo}</code></td>
+                        <td><b>₹ ${r.fee}</b></td>
+                        <td>${r.paymode}</td>
+                        <td>${r.receiptData ? '📎 उपलब्ध' : '-'}</td>
+                    `;
+                    inchargeTbody.appendChild(tr);
+
+                    // WA Queue row
+                    const qTr = document.createElement('tr');
+                    qTr.innerHTML = `
+                        <td>${r.time}</td>
+                        <td><b>${r.operator}</b></td>
+                        <td>${r.name}</td>
+                        <td>${r.mobile}</td>
+                        <td>${r.service}</td>
+                        <td>
+                            <a href="${waLink}" target="_blank" class="btn-table-wa">
+                                📲 पावती पाठवा
+                            </a>
+                        </td>
+                    `;
+                    waQueueTbody.appendChild(qTr);
+                });
+            }
+
+            document.getElementById('m-total-ops').innerText = totalOps;
+            document.getElementById('m-cash').innerText = `₹ ${cash}`;
+            document.getElementById('m-upi').innerText = `₹ ${upi}`;
+            document.getElementById('m-profit').innerText = `₹ ${Math.max(0, cash + upi - 500)}`;
+        }
+
+        function unlockIncharge() {
+            const p = document.getElementById('incharge_pwd').value;
+            if (p === "admin123") {
+                document.getElementById('incharge_auth_box').style.display = 'none';
+                document.getElementById('incharge_content').style.display = 'block';
+            } else {
+                alert('चुकीचा पासवर्ड!');
+            }
+        }
+
+        function sendInchargeSummaryWhatsApp() {
+            const ops = document.getElementById('m-total-ops').innerText;
+            const cash = document.getElementById('m-cash').innerText;
+            const upi = document.getElementById('m-upi').innerText;
+            const profit = document.getElementById('m-profit').innerText;
+
+            const text = `*माऊली एंटरप्रायजेस — दैनिक ताळेबंद अहवाल*\n📅 तारीख: ${todayKey}\n---------------------------\n• एकूण कामे: ${ops}\n• रोख शिल्लक (Cash): ${cash}\n• ऑनलाईन (UPI): ${upi}\n• पतपेढी जमा: ₹ ५००\n• अंदाजे निव्वळ नफा: ${profit}\n---------------------------\nकेंद्राचा अधिकृत अहवाल, ठाणे.`;
+            window.open(`https://api.whatsapp.com/send?phone=918928877561&text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function exportAuditExcel() {
+            const data = dailyEntries.map((r, i) => ({
+                "अ.क्र.": i + 1, "वेळ": r.time, "ऑपरेटर": r.operator, "नागरिक नाव": r.name,
+                "मोबाईल": r.mobile, "सेवा": r.service, "अर्ज क्र.": r.appNo, "फी": r.fee, "पेमेंट मोड": r.paymode
+            }));
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "दैनिक रजिस्टर");
+            XLSX.writeFile(wb, `Mauli_Enterprises_Register_${todayKey}.xlsx`);
+        }
+
+        function markAttendance(type) {
+            const user = document.getElementById('att_user').value;
+            const pin = document.getElementById('att_p').value;
+            if (staffPins[user] !== pin) {
+                alert('चुकीचा PIN!');
+                return;
+            }
+            db.ref(`attendance/${todayKey}`).push({ user, type, time: new Date().toLocaleTimeString('mr-IN'), timestamp: Date.now() }).then(() => {
+                alert(`✅ ${user} यांची ${type} हजेरी यशस्वीरीत्या नोंदली गेली!`);
+                document.getElementById('att_p').value = "";
+            });
+        }
+    </script>
+</body>
+</html>
